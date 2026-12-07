@@ -81,7 +81,7 @@ def writePed(lineped, na = ""):
 		
 		for p in parisnotped:
 			# get parental string, with info in parentheses/brackets if exists
-			parPed = re.findall(mf[p+1] + '\s*\(.*?\)|' + mf[p+1] + '\s*\[.*?\]', lineped[1])
+			parPed = re.findall(mf[p+1] + '\s*\(.*?\)|' + mf[p+1] + '\s*\[.*?\]|' + mf[p+1] + '\s*\{.*?\}', lineped[1])
 
 			# If there is a nested pedigree in parentheses/brackets, process it
 			if len(parPed):
@@ -98,8 +98,8 @@ def writePed(lineped, na = ""):
 					if len(parPed) > 1:	
 						print("WARNING! More than 1 match in pedigree!")
 				# if the nested flag is used and there is nested information in parentheses
-				if args.nested and re.search(r'\(|\)|\[|\]', parPed[0]):
-					parinfo = re.findall('\(.*?\)|\[.*?\]', parPed[0])[0]
+				if args.nested and re.search(r'\(|\)|\[|\]|\{|\}', parPed[0]):
+					parinfo = re.findall('\(.*?\)|\[.*?\]|\{.*?\}', parPed[0])[0]
 					parlineped = [parents[0], parinfo[1:len(parinfo)-1]]
 					if re.search(r'/', parlineped[1]):
 						writePed(parlineped)
@@ -132,7 +132,7 @@ def writePed(lineped, na = ""):
 				# Find string starting with first parent, ending with last parent, plus any nested info/ped it may have
 				# this is kinda hacky. Matches first match, or truncate string begining to grab the second match, by selecting the shortest of 2 matches
 				pindex = getShortMatch.getShortMatch(p1, pl, lineped[1]) # This needs fixd, does not work for some circumstances (McCormick example)
-				parPed = re.findall(p1 + '.*?' + pl + '\s*\(.*?\)|' + p1 + '.*' + pl + '\s*\[.*?\]', lineped[1][pindex[0]:])
+				parPed = re.findall(p1 + '.*?' + pl + '\s*\(.*?\)|' + p1 + '.*' + pl + '\s*\[.*?\]|' + p1 + '.*' + pl + '\s*\{.*?\}', lineped[1][pindex[0]:])
 								
 				if not len(parPed):
 					# if the same parent is used twice, then this breaks cause it grabs 
@@ -195,7 +195,7 @@ def writePed(lineped, na = ""):
 # lineped=["UX1334-4", "Shirley/3/Shirley(VA03W-409)/ Sr26recA//Shirley"] 
 # lineped=["UX1347-1", "McCormick*2//(IL00-8061// TA5605 (Lr58)/ McCormick)/(SS8641*2// McCormick/KS92WGRC15(Lr21))"]
 # lineped=["UX1347-1", "McCormick*2//UNKNOWN(IL00-8061// TA5605 (Lr58)/ McCormick)/ UNKNOWN(SS8641*2// McCormick/KS92WGRC15(Lr21))"]
-
+# lineped=["MDC07026-F2-19-13-1", "SS8641// McCormick*2 / Ning7840"]
 
 # Need to create raw and processed pedigree stack that can be checked ot determine if needs parsed again
 
@@ -209,6 +209,7 @@ with open(file) as f:
 			if rmChar is not None:
 				for i in rmChar:
 					l=re.sub(i,  "", l)
+					
 			l=l.split(sep)
 			# print(l)
 			writePed(l, na = miss)
