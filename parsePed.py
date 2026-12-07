@@ -52,12 +52,13 @@ skip = args.skip
 
 
 def writePed(lineped, na = ""):
+	# if backcross characters in pedigree, expand them in the original pedigree
+	# (nested info in brackets is kept), so the parent lookups below search the
+	# expanded pedigree and do not find the *n again
+	if re.search(r'\*',lineped[1]):
+		lineped = [lineped[0], formatBC.formatBC(lineped[1])] + list(lineped[2:])
 	# remove nested pedigrees
 	pedNoPar = stripNested.rmInParen(lineped[1])
-	# if backcross characters in pedigree, process them
-	if re.search(r'\*',lineped[1]):
-		pedNoPar = formatBC.formatBC(pedNoPar)
-	# may need to find a way to edit the orginial pedigree as well, to replace AAA*2/ with e.g. AAA//AAA/ 
 
 	# find last cross character/pattern
 	lc = getLastCross.getLastCross(pedNoPar)
@@ -149,8 +150,17 @@ def writePed(lineped, na = ""):
 					# split based on last cross
 					# parPed = p.split(getLastCross.getLastCross(p))
 				
+				# guard: the string found must be this parent's own pedigree once nested info
+				# is removed. When a parent name repeats (e.g. backcrosses), the search can land
+				# on a different part of the pedigree, which made the recursion loop forever.
+				def samePed(x):
+					return re.sub(r'\s+', ' ', formatPed.formatPed(stripNested.rmInParen(x))).strip() == re.sub(r'\s+', ' ', p).strip()
+				parPed = [ x for x in parPed if samePed(x) ]
+				if not len(parPed):
+					parPed = [p]
+
 				# send back to writePed as line mother father
-				writePed([p] + parPed)
+				writePed([p] + parPed[:1])
 		# if -p option, then write each (simple) parent as its own line
 	else:
 		# print("there is no cross here, printing parent:")
