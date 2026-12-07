@@ -27,8 +27,8 @@ import getLastCross
 def formatBC(ped):
 	crossOrder = ["/", "//", ] + ["/" + str(i) + "/" for i in range(3, 10)]
 	lc = getLastCross.getLastCross(ped)
-	nBCleft = [int(x) for x in re.findall(r'\*([0-9])/', ped) ]
-	nBCright = [int(x) for x in re.findall(r'/([0-9])\*', ped) ]
+	nBCleft = [int(x) for x in re.findall(r'\*([0-9])\s*/', ped) ]
+	nBCright = [int(x) for x in re.findall(r'/\s*([0-9])\*', ped) ]
 	if len(nBCleft):
 		lped = [ped]
 	# for i in nBCleft[::-1]: # does this really need to be reversed?
